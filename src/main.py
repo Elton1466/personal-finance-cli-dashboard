@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from finance_manager import FinanceManager
 from utils import Utils
+from dashboard import menu_dashboard
 
 init(autoreset=True)
 
@@ -44,22 +45,30 @@ class FinancialApp:
             ("1", "Adicionar transação (Receita/Crédito + ou Despesa/Débito -)"),
             ("2", "Visualizar todas as transações"),
             ("3", "Calcular saldo geral"),
-            ("4", "Filtrar por categoria"),
-            ("5", "Filtrar por intervalo de datas"),
-            ("6", "Gerar relatório mensal"),
-            ("7", "Editar transação"),
-            ("8", "Remover transação"),
-            ("9", "Exportar para Excel / CSV (Crédito + / Débito -)"),
-            ("10", "Importar de Excel / CSV (Reconhece sinal +/-)"),
-            ("11", "Definir orçamento por categoria"),
-            ("12", "Visualizar orçamentos"),
-            ("13", "Cadastrar meta financeira"),
-            ("14", "Visualizar progresso das metas"),
+            ("4", "📊 Dashboard de Saúde Financeira (Gráficos & Filtros)"),
+            ("5", "Filtrar por categoria"),
+            ("6", "Filtrar por intervalo de datas"),
+            ("7", "Gerar relatório mensal"),
+            ("8", "Editar transação"),
+            ("9", "Remover transação"),
+            ("10", "Exportar para Excel / CSV (Crédito + / Débito -)"),
+            ("11", "Importar de Excel / CSV (Reconhece sinal +/-)"),
+            ("12", "Definir orçamento por categoria"),
+            ("13", "Visualizar orçamentos"),
+            ("14", "Cadastrar meta financeira"),
+            ("15", "Visualizar progresso das metas"),
             ("0", "Salvar e Sair")
         ]
         
         for key, option in menu_options:
-            color = Fore.RED if key == "0" else (Fore.CYAN if key in ["9", "10"] else Fore.WHITE)
+            if key == "0":
+                color = Fore.RED
+            elif key == "4":
+                color = Fore.YELLOW + Style.BRIGHT
+            elif key in ["10", "11"]:
+                color = Fore.CYAN
+            else:
+                color = Fore.WHITE
             print(f"{color}{key:>2}. {option}")
 
     def handle_choice(self, choice: str):
@@ -68,17 +77,18 @@ class FinancialApp:
             '1': self.add_transaction,
             '2': self.view_transactions,
             '3': self.show_balance,
-            '4': self.filter_by_category,
-            '5': self.filter_by_date,
-            '6': self.generate_monthly_report,
-            '7': self.edit_transaction,
-            '8': self.remove_transaction,
-            '9': self.export_to_excel,
-            '10': self.import_from_excel,
-            '11': self.set_budget,
-            '12': self.view_budgets,
-            '13': self.set_goal,
-            '14': self.view_goals,
+            '4': self.open_dashboard,
+            '5': self.filter_by_category,
+            '6': self.filter_by_date,
+            '7': self.generate_monthly_report,
+            '8': self.edit_transaction,
+            '9': self.remove_transaction,
+            '10': self.export_to_excel,
+            '11': self.import_from_excel,
+            '12': self.set_budget,
+            '13': self.view_budgets,
+            '14': self.set_goal,
+            '15': self.view_goals,
             '0': self.exit_app
         }
         
@@ -88,6 +98,10 @@ class FinancialApp:
         else:
             print_error("Opção inválida. Tente novamente.")
             input("\nPressione Enter para continuar...")
+
+    def open_dashboard(self):
+        """Abre o Dashboard Interativo de Saúde Financeira."""
+        menu_dashboard(self.manager)
 
     def add_transaction(self):
         """Adiciona uma nova transação com opção de Crédito ou Débito."""
