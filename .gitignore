@@ -1,0 +1,20 @@
+# Arquivos de dados e persistencia
+*.dat
+*.bak
+*.json
+*.csv
+*.xlsx
+financas.json
+
+# Cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDEs e ambientes virtuais
+.idea/
+.vscode/
+.venv/
+venv/
+ENV/
+.pytest_cache/
