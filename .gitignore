@@ -1,20 +1,27 @@
-# Arquivos de dados e persistencia
-*.dat
-*.bak
-*.json
-*.csv
-*.xlsx
-financas.json
-
-# Cache do Python
+# Python artifacts
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# IDEs e ambientes virtuais
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Local runtime & generated output files
+.env
+financas.json
+dashboard.html
+*.bak
+*.tmp
+
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
 .idea/
 .vscode/
-.venv/
-venv/
-ENV/
-.pytest_cache/

@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, Any, Union
+from typing import Dict, Any
 
 @dataclass
 class Transacao:
@@ -115,7 +115,7 @@ class Meta:
         target_date = data["target_date"]
         if isinstance(target_date, str):
             target_date = datetime.strptime(target_date, "%d-%m-%Y")
-        
+
         created_at = data.get("created_at")
         if isinstance(created_at, str):
             try:

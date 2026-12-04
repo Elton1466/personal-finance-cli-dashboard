@@ -44,25 +44,25 @@ class FinanceManager:
     def view_transactions(self, transactions_to_show: Optional[List[Transacao]] = None):
         """Exibe transações em formato tabular legível."""
         target_list = transactions_to_show if transactions_to_show is not None else self.transactions
-        
+
         if not target_list:
             print(f"{Fore.YELLOW}Nenhuma transação registrada.{Style.RESET_ALL}")
             return
-        
+
         print(f"{'Índice':<7} | {'Data':<10} | {'Descrição':<25} | {'Valor (+/-)':<14} | {'Tipo':<12} | {'Categoria':<15}")
         print("-" * 90)
-        
+
         for idx, t in enumerate(target_list):
             amount_color = Fore.GREEN if t.transaction_type == 'receita' else Fore.RED
             sign_str = f"+R$ {t.amount:,.2f}" if t.transaction_type == 'receita' else f"-R$ {t.amount:,.2f}"
             formatted_amount = f"{amount_color}{sign_str:<14}{Style.RESET_ALL}"
-            
+
             date_str = t.date.strftime('%d/%m/%Y')
             desc = (t.description[:22] + '...') if len(t.description) > 25 else t.description
-            
+
             print(f"{idx:<7} | {date_str:<10} | {desc:<25} | {formatted_amount} | "
                   f"{t.rotulo_tipo:<12} | {t.category:<15}")
-        
+
         print(f"{Fore.CYAN}{'='*90}{Style.RESET_ALL}")
 
     def calculate_balance(self) -> Dict[str, Union[float, Dict]]:
@@ -70,7 +70,7 @@ class FinanceManager:
         total_income = sum(t.amount for t in self.transactions if t.transaction_type == "receita")
         total_expenses = sum(t.amount for t in self.transactions if t.transaction_type == "despesa")
         balance = total_income - total_expenses
-        
+
         return {
             'receita_total': total_income,
             'despesa_total': total_expenses,
@@ -82,7 +82,7 @@ class FinanceManager:
         """Verifica se alguma categoria excedeu o limite do orçamento."""
         exceeded = {}
         for category, budget_obj in self.budgets.items():
-            spent = sum(t.amount for t in self.transactions 
+            spent = sum(t.amount for t in self.transactions
                         if t.category.lower() == category.lower() and t.transaction_type == 'despesa')
             if spent > budget_obj.amount:
                 exceeded[category] = {
@@ -98,16 +98,16 @@ class FinanceManager:
                             transaction_type: Optional[str] = None) -> List[Transacao]:
         """Filtra transações com base em critérios."""
         filtered = self.transactions.copy()
-        
+
         if category:
             filtered = [t for t in filtered if t.category.lower() == category.lower()]
-            
+
         if start_date and end_date:
             filtered = [t for t in filtered if start_date <= t.date <= end_date]
-            
+
         if transaction_type:
             filtered = [t for t in filtered if t.transaction_type == transaction_type.lower()]
-            
+
         return filtered
 
     def view_transactions_by_category(self, category: str) -> None:
@@ -116,7 +116,7 @@ class FinanceManager:
         if not filtered:
             print(Fore.YELLOW + f"Nenhuma transação na categoria '{category}'.")
             return
-            
+
         total = sum(t.amount for t in filtered)
         print(Fore.CYAN + f"\nTRANSAÇÕES NA CATEGORIA '{category.upper()}':")
         print(f"Total na categoria: R$ {total:.2f}")
@@ -127,24 +127,24 @@ class FinanceManager:
         try:
             start = datetime.strptime(start_date, "%d-%m-%Y")
             end = datetime.strptime(end_date, "%d-%m-%Y")
-            
+
             if start > end:
                 print(Fore.RED + "Data inicial não pode ser maior que a data final!")
                 return
-                
+
             filtered = self.filter_transactions(start_date=start, end_date=end)
             if not filtered:
                 print(Fore.YELLOW + f"Nenhuma transação entre {start_date} e {end_date}.")
                 return
-                
+
             total_income = sum(t.amount for t in filtered if t.transaction_type == 'receita')
             total_expenses = sum(t.amount for t in filtered if t.transaction_type == 'despesa')
-            
+
             print(Fore.CYAN + f"\nTRANSAÇÕES DE {start_date} A {end_date}:")
             print(Fore.GREEN + f"Receita Total: R$ {total_income:.2f}")
             print(Fore.RED + f"Despesa Total: R$ {total_expenses:.2f}")
             print(Fore.BLUE + f"Saldo do Período: R$ {total_income - total_expenses:.2f}")
-            
+
             self.view_transactions(filtered)
         except ValueError:
             print(Fore.RED + "Formato de data inválido. Use DD-MM-YYYY.")
@@ -152,14 +152,14 @@ class FinanceManager:
     def monthly_report(self, year: int, month: int) -> Dict:
         """Gera relatório financeiro mensal."""
         filtered = [
-            t for t in self.transactions 
+            t for t in self.transactions
             if t.date.year == year and t.date.month == month
         ]
-        
+
         if not filtered:
             print(Fore.YELLOW + f"Nenhuma transação em {month:02d}/{year}.")
             return {}
-            
+
         total_income = sum(t.amount for t in filtered if t.transaction_type == "receita")
         total_expenses = sum(t.amount for t in filtered if t.transaction_type == "despesa")
         balance = total_income - total_expenses
@@ -170,19 +170,19 @@ class FinanceManager:
         print(Fore.RED + f"Despesa Total: R$ {total_expenses:.2f}")
         print(Fore.BLUE + f"Saldo Mensal: R$ {balance:.2f}")
         print(Fore.WHITE + "-" * 40)
-        
+
         categories = {t.category for t in filtered}
         print("\nDETALHAMENTO POR CATEGORIA:")
         for cat in sorted(categories):
             cat_income = sum(t.amount for t in filtered if t.category == cat and t.transaction_type == 'receita')
             cat_expenses = sum(t.amount for t in filtered if t.category == cat and t.transaction_type == 'despesa')
-            
+
             print(f"\n{Fore.CYAN}{cat.upper()}{Style.RESET_ALL}")
             if cat_income > 0:
                 print(f"  Receitas (+): {Fore.GREEN}R$ {cat_income:.2f}{Style.RESET_ALL}")
             if cat_expenses > 0:
                 print(f"  Despesas (-): {Fore.RED}R$ {cat_expenses:.2f}{Style.RESET_ALL}")
-                
+
             if cat in self.budgets:
                 budget_val = self.budgets[cat].amount
                 if cat_expenses > budget_val:
@@ -232,7 +232,7 @@ class FinanceManager:
         if index < 0 or index >= len(self.transactions):
             print(Fore.RED + "Índice de transação inválido.")
             return False
-            
+
         self.transactions.pop(index)
         return True
 
@@ -249,7 +249,7 @@ class FinanceManager:
             with open(filename, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f, delimiter=';')
                 writer.writerow(["Data", "Descrição", "Categoria", "Tipo", "Valor_Sinal", "Valor_Absoluto"])
-                
+
                 for t in self.transactions:
                     valor_str = f"+{t.amount:.2f}" if t.transaction_type == "receita" else f"-{t.amount:.2f}"
                     tipo_str = "Crédito (+)" if t.transaction_type == "receita" else "Débito (-)"
@@ -300,12 +300,12 @@ class FinanceManager:
                         continue
 
                     numeric_val = float(clean_val)
-                    
+
                     # Identifica palavras-chave inteiras sem confundir 'd' dentro de 'crédito'
                     tipo_words = set(re.findall(r'\w+', tipo_raw))
                     is_debito = (
-                        numeric_val < 0 
-                        or '-' in val_raw 
+                        numeric_val < 0
+                        or '-' in val_raw
                         or bool(tipo_words & {'débito', 'debito', 'despesa', 'saida', 'saída'})
                     )
 
@@ -408,7 +408,7 @@ class FinanceManager:
         if amount <= 0:
             print(Fore.RED + "O valor do orçamento deve ser positivo.")
             return False
-            
+
         self.budgets[category] = Orcamento(category=category, amount=amount)
         return True
 
@@ -417,16 +417,16 @@ class FinanceManager:
         if not self.budgets:
             print(Fore.YELLOW + "Nenhum orçamento definido.")
             return
-            
+
         print(f"{'Categoria':<20} | {'Orçamento':<12} | {'Gasto':<12} | {'Saldo Restante':<15} | {'Status':<10}")
         print("-" * 75)
-        
+
         for cat, b_obj in sorted(self.budgets.items()):
-            spent = sum(t.amount for t in self.transactions 
+            spent = sum(t.amount for t in self.transactions
                         if t.category.lower() == cat.lower() and t.transaction_type == 'despesa')
             rem = b_obj.amount - spent
             status = Fore.GREEN + "Dentro" if spent <= b_obj.amount else Fore.RED + "Excedido"
-            
+
             print(f"{cat:<20} | R$ {b_obj.amount:<9.2f} | R$ {spent:<9.2f} | R$ {rem:<12.2f} | {status}{Style.RESET_ALL}")
 
     def set_financial_goal(self, goal_name: str, target_amount: float, target_date_str: str) -> bool:
@@ -445,11 +445,11 @@ class FinanceManager:
         if goal_name not in self.goals:
             print(Fore.RED + f"Meta '{goal_name}' não encontrada.")
             return False
-            
+
         if amount <= 0:
             print(Fore.RED + "O valor deve ser positivo.")
             return False
-            
+
         self.goals[goal_name].saved_amount += float(amount)
         return True
 
@@ -458,12 +458,12 @@ class FinanceManager:
         if not self.goals:
             print(Fore.YELLOW + "Nenhuma meta definida.")
             return
-            
+
         for name, goal in self.goals.items():
             progress = (goal.saved_amount / goal.target_amount) * 100 if goal.target_amount > 0 else 0
             rem = goal.target_amount - goal.saved_amount
             days_rem = (goal.target_date - datetime.now()).days
-            
+
             print(Fore.CYAN + f"\nMeta: {name}")
             print(f"Progresso: [{'#' * int(progress//5)}{' ' * (20 - int(progress//5))}] {progress:.1f}%")
             print(f"Arrecadado: R$ {goal.saved_amount:.2f} de R$ {goal.target_amount:.2f}")

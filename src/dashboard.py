@@ -1,5 +1,3 @@
-import os
-import sys
 import json
 import webbrowser
 from datetime import datetime
@@ -59,7 +57,7 @@ class FinancialDashboard:
                                   end_date: Optional[datetime] = None):
         """Renderiza o Dashboard no terminal usando a biblioteca Rich."""
         console.clear()
-        
+
         # Aplicar Filtros
         transacoes_filtradas = self.manager.filter_transactions(
             category=category_filter,
@@ -166,7 +164,7 @@ class FinancialDashboard:
         Gera um Dashboard Web interativo em HTML5 + Chart.js com gráficos e estatísticas.
         """
         kpis = self.calcular_kpis(self.manager.transactions)
-        
+
         # Agrupa despesas por categoria
         despesas_por_cat: Dict[str, float] = {}
         for t in self.manager.transactions:

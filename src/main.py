@@ -1,20 +1,20 @@
+import argparse
 import os
 import sys
 from datetime import datetime
 from pathlib import Path
 from colorama import Fore, Style, init
-from typing import Dict, Any
 
 # Garante inclusão do diretório src no PYTHONPATH
 sys.path.insert(0, str(Path(__file__).parent))
 
 from finance_manager import FinanceManager
 from utils import Utils
-from dashboard import menu_dashboard
+from dashboard import FinancialDashboard, menu_dashboard
 
 init(autoreset=True)
 
-DATA_FILE = 'financas.json'
+DATA_FILE = os.getenv("FINANCE_DATA_FILE", "financas.json")
 DATE_FORMAT = "%d-%m-%Y"
 
 class FinancialApp:
@@ -40,7 +40,7 @@ class FinancialApp:
         """Exibe o menu principal formatado."""
         clear_screen()
         print_header("CONTROLE FINANCEIRO PESSOAL (PYTHON)")
-        
+
         menu_options = [
             ("1", "Adicionar transação (Receita/Crédito + ou Despesa/Débito -)"),
             ("2", "Visualizar todas as transações"),
@@ -59,7 +59,7 @@ class FinancialApp:
             ("15", "Visualizar progresso das metas"),
             ("0", "Salvar e Sair")
         ]
-        
+
         for key, option in menu_options:
             if key == "0":
                 color = Fore.RED
@@ -91,7 +91,7 @@ class FinancialApp:
             '15': self.view_goals,
             '0': self.exit_app
         }
-        
+
         action = actions.get(choice)
         if action:
             action()
@@ -107,7 +107,7 @@ class FinancialApp:
         """Adiciona uma nova transação com opção de Crédito ou Débito."""
         clear_screen()
         print_header("ADICIONAR TRANSAÇÃO")
-        
+
         date = Utils.input_with_validation(
             "Data (DD-MM-YYYY) [Enter para Hoje]: ",
             lambda d: (True, datetime.now().strftime("%d-%m-%Y")) if not d.strip() else Utils.validate_date(d, DATE_FORMAT)
@@ -116,30 +116,30 @@ class FinancialApp:
             date_str = date.strftime("%d-%m-%Y")
         else:
             date_str = date
-        
+
         description = input("Descrição da transação: ").strip()
         while not description:
             print_error("A descrição não pode ser vazia!")
             description = input("Descrição da transação: ").strip()
-            
+
         amount = Utils.input_with_validation(
             "Valor monetário: R$ ",
             Utils.validate_amount,
             allow_negative=False
         )
-        
+
         transaction_type = Utils.input_with_validation(
             "Tipo ([1] Receita/Crédito + | [2] Despesa/Débito -): ",
             lambda x: (True, "receita") if x.strip() in ["1", "receita", "credito", "crédito", "+"] else
                       ((True, "despesa") if x.strip() in ["2", "despesa", "debito", "débito", "-"] else
                       (False, "Tipo inválido! Escolha 1 para Receita/Crédito ou 2 para Despesa/Débito."))
         )
-        
+
         category = input("Categoria (ex: Alimentação, Salário, Moradia): ").strip()
         while not category:
             print_error("A categoria não pode ser vazia!")
             category = input("Categoria: ").strip()
-            
+
         if self.manager.add_transaction(description, amount, transaction_type, category, date_str):
             if self.save_data():
                 print_success(f"Transação de {transaction_type.upper()} adicionada com sucesso!")
@@ -157,35 +157,35 @@ class FinancialApp:
         clear_screen()
         print_header("SALDO E RESUMO FINANCEIRO")
         res = self.manager.calculate_balance()
-        
+
         print(f"Receita Total (Créditos +): {Fore.GREEN}R$ {res['receita_total']:,.2f}{Style.RESET_ALL}")
         print(f"Despesa Total (Débitos -) : {Fore.RED}R$ {res['despesa_total']:,.2f}{Style.RESET_ALL}")
-        
+
         balance_color = Fore.GREEN if res['saldo'] >= 0 else Fore.RED
         print(f"\nSALDO LÍQUIDO ATUAL        : {balance_color}R$ {res['saldo']:,.2f}{Style.RESET_ALL}\n")
-        
+
         if res['categorias_com_problema']:
             print_error("⚠️ Categorias com Orçamento Excedido:")
             for cat, data in res['categorias_com_problema'].items():
                 print(f"  • {cat.upper()}: Gasto R$ {data['gasto']:.2f} (Limite: R$ {data['orçamento']:.2f} | Excedido em R$ {data['excedido']:.2f})")
-                
+
         input("\nPressione Enter para continuar...")
 
     def filter_by_category(self):
         """Filtra transações por categoria."""
         clear_screen()
         print_header("FILTRAR POR CATEGORIA")
-        
+
         if not self.manager.transactions:
             print_error("Nenhuma transação cadastrada.")
             input("\nPressione Enter para continuar...")
             return
-            
+
         categories = sorted({t.category for t in self.manager.transactions})
         print("\nCategorias disponíveis:")
         for i, cat in enumerate(categories, 1):
             print(f" {i}. {cat}")
-            
+
         cat_input = input("\nDigite o nome da categoria ou número: ").strip()
         try:
             if cat_input.isdigit():
@@ -195,14 +195,14 @@ class FinancialApp:
             self.manager.view_transactions_by_category(category)
         except (ValueError, IndexError):
             print_error("Seleção de categoria inválida!")
-            
+
         input("\nPressione Enter para continuar...")
 
     def filter_by_date(self):
         """Filtra transações por intervalo de datas."""
         clear_screen()
         print_header("FILTRAR POR INTERVALO DE DATAS")
-        
+
         start_date = Utils.input_with_validation(
             "Data inicial (DD-MM-YYYY): ",
             Utils.validate_date,
@@ -213,10 +213,10 @@ class FinancialApp:
             Utils.validate_date,
             date_format=DATE_FORMAT
         )
-        
+
         start_str = start_date.strftime(DATE_FORMAT) if isinstance(start_date, datetime) else start_date
         end_str = end_date.strftime(DATE_FORMAT) if isinstance(end_date, datetime) else end_date
-        
+
         self.manager.view_transactions_by_date_range(start_str, end_str)
         input("\nPressione Enter para continuar...")
 
@@ -224,7 +224,7 @@ class FinancialApp:
         """Gera relatório mensal detalhado."""
         clear_screen()
         print_header("RELATÓRIO MENSAL")
-        
+
         year = Utils.input_with_validation(
             "Ano (YYYY): ",
             lambda x: (True, int(x)) if x.isdigit() and len(x) == 4 else (False, "Ano inválido! Use o formato YYYY.")
@@ -233,7 +233,7 @@ class FinancialApp:
             "Mês (MM): ",
             lambda x: (True, int(x)) if x.isdigit() and 1 <= int(x) <= 12 else (False, "Mês inválido! Use de 01 a 12.")
         )
-        
+
         self.manager.monthly_report(year, month)
         input("\nPressione Enter para continuar...")
 
@@ -241,12 +241,12 @@ class FinancialApp:
         """Edita uma transação pelo índice."""
         clear_screen()
         print_header("EDITAR TRANSAÇÃO")
-        
+
         if not self.manager.transactions:
             print_error("Nenhuma transação cadastrada.")
             input("\nPressione Enter para continuar...")
             return
-            
+
         self.manager.view_transactions()
         try:
             index = int(input("\nDigite o índice da transação a editar: "))
@@ -259,7 +259,7 @@ class FinancialApp:
             print("\n(Deixe em branco para manter o valor atual)")
             new_desc = input(f"Nova descrição [{t.description}]: ").strip()
             new_desc = new_desc if new_desc else None
-            
+
             new_amount_str = input(f"Novo valor [{t.amount}]: ").strip()
             new_amount = float(new_amount_str) if new_amount_str else None
 
@@ -271,19 +271,19 @@ class FinancialApp:
                     print_success("Transação editada com sucesso!")
         except ValueError:
             print_error("Índice deve ser um número inteiro!")
-            
+
         input("\nPressione Enter para continuar...")
 
     def remove_transaction(self):
         """Remove uma transação pelo índice."""
         clear_screen()
         print_header("REMOVER TRANSAÇÃO")
-        
+
         if not self.manager.transactions:
             print_error("Nenhuma transação cadastrada.")
             input("\nPressione Enter para continuar...")
             return
-            
+
         self.manager.view_transactions()
         try:
             index = int(input("\nDigite o índice da transação a remover: "))
@@ -293,18 +293,18 @@ class FinancialApp:
                         print_success("Transação removida com sucesso!")
         except ValueError:
             print_error("Índice deve ser um número inteiro!")
-            
+
         input("\nPressione Enter para continuar...")
 
     def export_to_excel(self):
         """Exporta transações para arquivo Excel / CSV formatado com sinal (+ / -)."""
         clear_screen()
         print_header("EXPORTAR PARA EXCEL / CSV")
-        
+
         default_file = f"transacoes_{datetime.now().strftime('%Y%m%d')}.csv"
         filename = input(f"Nome do arquivo de saída [{default_file}]: ").strip()
         filename = filename if filename else default_file
-        
+
         if self.manager.export_to_excel(filename):
             print_success(f"Transações exportadas com sucesso para '{filename}'!")
             print(Fore.CYAN + "Nota: Débitos/Despesas gravados como (-) e Créditos/Receitas como (+).")
@@ -314,7 +314,7 @@ class FinancialApp:
         """Importa transações de Excel / CSV com detecção automática de sinal (+ / -)."""
         clear_screen()
         print_header("IMPORTAR DE EXCEL / CSV")
-        
+
         filename = input("Digite o caminho/nome do arquivo Excel/CSV para importar: ").strip()
         if self.manager.import_from_excel(filename):
             self.save_data()
@@ -324,18 +324,18 @@ class FinancialApp:
         """Define orçamento para uma categoria."""
         clear_screen()
         print_header("DEFINIR ORÇAMENTO MENSAL")
-        
+
         category = input("Categoria: ").strip()
         while not category:
             print_error("A categoria não pode ser vazia!")
             category = input("Categoria: ").strip()
-            
+
         amount = Utils.input_with_validation(
             "Valor do orçamento limite: R$ ",
             Utils.validate_amount,
             allow_negative=False
         )
-        
+
         if self.manager.set_budget(category, amount) and self.save_data():
             print_success(f"Orçamento para '{category.upper()}' definido em R$ {amount:.2f}!")
         input("\nPressione Enter para continuar...")
@@ -351,12 +351,12 @@ class FinancialApp:
         """Cadastra uma meta financeira."""
         clear_screen()
         print_header("CADASTRAR META FINANCEIRA")
-        
+
         name = input("Nome da meta (ex: Viagem de Férias, Reserva de Emergência): ").strip()
         while not name:
             print_error("O nome da meta não pode ser vazio!")
             name = input("Nome da meta: ").strip()
-            
+
         amount = Utils.input_with_validation(
             "Valor alvo: R$ ",
             Utils.validate_amount,
@@ -369,7 +369,7 @@ class FinancialApp:
             allow_future=True
         )
         target_date_str = target_date.strftime(DATE_FORMAT) if isinstance(target_date, datetime) else target_date
-        
+
         if self.manager.set_financial_goal(name, amount, target_date_str) and self.save_data():
             print_success(f"Meta '{name}' cadastrada com sucesso!")
         input("\nPressione Enter para continuar...")
@@ -408,8 +408,59 @@ def print_success(msg):
 def print_error(msg):
     print(Fore.RED + f"\n✗ {msg}" + Style.RESET_ALL)
 
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Personal Finance CLI & Financial Health Dashboard"
+    )
+    parser.add_argument(
+        "--import-csv",
+        dest="import_csv",
+        help="Import transactions from a signed CSV/Excel file in headless mode.",
+    )
+    parser.add_argument(
+        "--export-html",
+        dest="export_html",
+        help="Generate a standalone Chart.js HTML5 dashboard to the given path.",
+    )
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="Print KPI summary metrics to stdout and exit.",
+    )
+    return parser.parse_args(argv)
+
+
+def run_headless(args) -> int:
+    manager = FinanceManager() if args.import_csv else FinanceManager.load_from_file(DATA_FILE)
+    if args.import_csv and not manager.import_from_excel(args.import_csv):
+        return 1
+
+    dashboard = FinancialDashboard(manager)
+    if args.export_html:
+        generated = dashboard.gerar_dashboard_web(args.export_html)
+        print_success(f"HTML dashboard generated at: {generated}")
+
+    if args.summary:
+        kpis = dashboard.calcular_kpis(manager.transactions)
+        status_title, _, _ = dashboard.determinar_status_saude(
+            kpis["comprometimento"], kpis["saldo"]
+        )
+        print(
+            f"Transactions: {len(manager.transactions)} | "
+            f"Income: {kpis['receitas']:.2f} | "
+            f"Expenses: {kpis['despesas']:.2f} | "
+            f"Net Balance: {kpis['saldo']:.2f} | "
+            f"Savings Rate: {kpis['taxa_poupanca']:.1f}% | "
+            f"Status: {status_title}"
+        )
+    return 0
+
+
 if __name__ == "__main__":
     try:
+        cli_args = parse_args()
+        if cli_args.import_csv or cli_args.export_html or cli_args.summary:
+            sys.exit(run_headless(cli_args))
         app = FinancialApp()
         app.run()
     except Exception as e:

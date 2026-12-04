@@ -2,7 +2,6 @@ import sys
 import os
 import tempfile
 import unittest
-from datetime import datetime
 from pathlib import Path
 
 # Adiciona o diretório src ao PYTHONPATH
@@ -42,7 +41,7 @@ class TestFinancialDashboard(unittest.TestCase):
         html_file = os.path.join(self.temp_dir.name, "test_dashboard.html")
         gerado = self.dashboard.gerar_dashboard_web(html_file)
         self.assertTrue(os.path.exists(gerado))
-        
+
         with open(gerado, 'r', encoding='utf-8') as f:
             content = f.read()
             self.assertIn("Dashboard de Saúde Financeira", content)

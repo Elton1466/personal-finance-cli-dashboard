@@ -9,7 +9,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from finance_manager import FinanceManager
-from models import Transacao
 from utils import Utils
 
 class TestFinanceManager(unittest.TestCase):
@@ -68,7 +67,7 @@ class TestFinanceManager(unittest.TestCase):
         # Cadastra uma receita (+) e uma despesa (-)
         self.manager.add_transaction("Venda", 800, "receita", "Vendas", "10-09-2026")
         self.manager.add_transaction("Conta de Luz", 200, "despesa", "Contas", "12-09-2026")
-        
+
         # Exporta para Excel / CSV
         self.assertTrue(self.manager.export_to_excel(self.excel_file))
         self.assertTrue(os.path.exists(self.excel_file))
