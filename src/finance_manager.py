@@ -283,7 +283,7 @@ class FinanceManager:
                 f.seek(0)
                 delimiter = ';' if ';' in sample else (',' if ',' in sample else '\t')
                 reader = csv.reader(f, delimiter=delimiter)
-                header = [col.strip().lower() for col in next(reader, [])]
+                next(reader, None)
 
                 for row in reader:
                     if not row or len(row) < 3:
