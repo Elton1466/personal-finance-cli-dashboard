@@ -20,7 +20,7 @@
 ### Problem & Solution
 
 - **Problem:** Tracking personal cash flow in ad-hoc spreadsheets often lacks automated KPI diagnostics, category budget monitoring, and reproducible signed CSV imports.
-- **Solution:** A modular Python CLI application that centralizes income/expense ledgers in JSON, validates inputs defensively, computes financial health indicators (savings rate, income commitment, net balance), and outputs both a **Rich terminal dashboard** and a standalone **HTML5 Chart.js dark-mode report**.
+- **Solution:** A modular Python CLI application that centralizes income/expense ledgers in JSON, validates inputs defensively, computes financial health indicators (savings rate, income commitment, net balance), and outputs both a Rich terminal dashboard and a standalone HTML5 Chart.js dark-mode report.
 
 ### Key Features
 
@@ -136,7 +136,7 @@ Licensed under the [MIT License](LICENSE).
 ### Problema & Solução
 
 - **Problema:** O acompanhamento financeiro em planilhas avulsas frequentemente carece de diagnósticos automatizados de KPIs, controle de teto por categoria e importação padronizada de extratos CSV.
-- **Solução:** Aplicação modular em Python 3.10+ que centraliza receitas, despesas, orçamentos e metas em JSON, valida entradas de forma defensiva e gera dashboards duplos: **interface interativa no terminal (Rich)** e **relatório web HTML5 com Chart.js**.
+- **Solução:** Aplicação modular em Python 3.10+ que centraliza receitas, despesas, orçamentos e metas em JSON, valida entradas de forma defensiva e gera dashboards duplos: interface interativa no terminal (Rich) e relatório web HTML5 com Chart.js.
 
 ### Principais Funcionalidades
 
