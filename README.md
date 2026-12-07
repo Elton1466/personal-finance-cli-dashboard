@@ -124,6 +124,10 @@ make test
 # or: python3 -m unittest discover -s tests -v
 ```
 
+### AI Assistance Note
+
+AI coding tools were used as a development assistant during refactoring, documentation, test scaffolding, and CI/CD setup. All architectural decisions, code reviews, and validations were conducted and verified by the author.
+
 ### License & Contact
 
 Licensed under the [MIT License](LICENSE).  
@@ -173,6 +177,10 @@ docker run --rm -v "$(pwd):/out" personal-finance-cli \
   --export-html /out/dashboard.html \
   --summary
 ```
+
+### Nota sobre Uso de IA
+
+Ferramentas de IA foram utilizadas como apoio no processo de refatoração, documentação, criação de testes e configuração de CI/CD. Todas as decisões arquiteturais, revisões de código e validações foram conduzidas e verificadas pelo autor.
 
 ### Licença & Contato
 
