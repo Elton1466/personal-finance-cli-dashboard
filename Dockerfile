@@ -5,11 +5,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt pyproject.toml ./
-RUN pip install --no-cache-dir -r requirements.txt
-
+COPY pyproject.toml README.md ./
 COPY src/ ./src/
 COPY data/ ./data/
-COPY tests/ ./tests/
 
-ENTRYPOINT ["python3", "src/main.py"]
+RUN pip install --no-cache-dir . \
+    && useradd --create-home --shell /bin/bash appuser \
+    && mkdir -p /app/out \
+    && chown -R appuser:appuser /app
+
+USER appuser
+
+ENTRYPOINT ["pfinance"]

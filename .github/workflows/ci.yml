@@ -7,8 +7,8 @@ on:
     branches: ["main"]
 
 jobs:
-  test-and-lint:
-    name: Lint, Unit Tests & Smoke Check
+  quality-and-tests:
+    name: Lint, Typecheck, Tests & Coverage
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,27 +20,27 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Install dependencies
+      - name: Install package with dev dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pytest pytest-cov ruff
+          pip install -e ".[dev]"
 
       - name: Run Ruff linter
         run: ruff check src tests
 
-      - name: Run unittest suite
-        run: python -m unittest discover -s tests -v
+      - name: Run Mypy static type checker
+        run: mypy src
 
-      - name: Run Pytest with coverage
-        run: pytest --cov=src --cov-report=term-missing
+      - name: Run Pytest with coverage gate (>= 80%)
+        run: pytest --cov=personal_finance --cov-report=term-missing --cov-fail-under=80
 
       - name: Headless CLI dashboard smoke test
         run: |
-          python src/main.py --import-csv data/sample_transactions.csv --export-html /tmp/ci_dashboard.html --summary
+          pfinance --import-csv data/sample_transactions.csv --export-html /tmp/ci_dashboard.html --summary
           test -s /tmp/ci_dashboard.html
 
   docker-build:
-    name: Docker Build Verification
+    name: Docker Build & Smoke Verification
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -48,3 +48,10 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t personal-finance-cli-dashboard:ci .
+
+      - name: Run headless smoke test inside non-root container
+        run: |
+          docker run --rm personal-finance-cli-dashboard:ci \
+            --import-csv data/sample_transactions.csv \
+            --export-html /app/out/dashboard.html \
+            --summary

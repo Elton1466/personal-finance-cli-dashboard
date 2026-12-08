@@ -1,20 +1,20 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "personal-finance-cli-dashboard"
-version = "1.1.0"
-description = "Modular Python 3.10+ personal finance CLI and dual-mode dashboard (Rich Terminal + HTML5 Chart.js) with budgets, goals, and CSV/Excel I/O."
+version = "2.0.0"
+description = "Modular Python 3.10+ personal finance CLI and dual-mode dashboard (Rich Terminal + HTML5 Chart.js) with Decimal precision, atomic JSON persistence, signed CSV I/O, and EN/PT-BR UI."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Elton Lima Araujo", email = "eltonlimaaraujo@outlook.com" }
 ]
 dependencies = [
     "rich>=13.7.0",
-    "colorama>=0.4.6",
 ]
 
 [project.optional-dependencies]
@@ -22,18 +22,49 @@ dev = [
     "pytest>=8.0.0",
     "pytest-cov>=5.0.0",
     "ruff>=0.6.0",
+    "mypy>=1.10.0",
 ]
+
+[project.scripts]
+pfinance = "personal_finance.cli.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-v"
 
+[tool.coverage.run]
+source = ["personal_finance"]
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]
+
 [tool.ruff]
 target-version = "py310"
-line-length = 120
+line-length = 110
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W"]
-ignore = ["E501", "E402"]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+python_version = "3.10"
+mypy_path = "src"
+packages = ["personal_finance"]
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+no_implicit_optional = true
