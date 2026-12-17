@@ -124,10 +124,15 @@ def generate_html_report(
             margin: 0;
             padding: 24px;
         }}
+        .dashboard-shell {{
+            max-width: 1240px;
+            margin: 0 auto;
+        }}
         .header {{
             text-align: center;
-            padding: 16px 0 24px;
+            padding: 8px 0 22px;
         }}
+        .header h1 {{ margin: 0 0 6px; }}
         .header p {{ color: var(--muted-text); margin: 6px 0; }}
         .status-badge {{
             display: inline-block;
@@ -142,7 +147,7 @@ def generate_html_report(
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 20px;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
         }}
         .kpi-card {{
             background: var(--card-bg);
@@ -165,10 +170,16 @@ def generate_html_report(
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
         }}
         .chart-card h3 {{ text-align: center; color: #cbd5e1; margin: 0 0 16px; }}
-        footer {{ text-align: center; color: var(--muted-text); margin-top: 28px; font-size: 0.8rem; }}
+        .chart-wrap {{
+            position: relative;
+            height: 360px;
+            width: 100%;
+        }}
+        footer {{ text-align: center; color: var(--muted-text); margin-top: 22px; font-size: 0.8rem; }}
     </style>
 </head>
 <body>
+    <div class="dashboard-shell">
     <div class="header">
         <h1>{html.escape(tr.t("html_page_title"))}</h1>
         <p>{html.escape(tr.t("html_header_subtitle"))}</p>
@@ -197,15 +208,20 @@ def generate_html_report(
     <div class="charts-container">
         <div class="chart-card">
             <h3>{html.escape(tr.t("html_chart_cat"))}</h3>
-            <canvas id="chartCategories"></canvas>
+            <div class="chart-wrap">
+                <canvas id="chartCategories"></canvas>
+            </div>
         </div>
         <div class="chart-card">
             <h3>{html.escape(tr.t("html_chart_monthly"))}</h3>
-            <canvas id="chartEvolution"></canvas>
+            <div class="chart-wrap">
+                <canvas id="chartEvolution"></canvas>
+            </div>
         </div>
     </div>
 
     <footer>{html.escape(tr.t("html_footer"))}</footer>
+    </div>
 
     <script id="dashboard-data" type="application/json">{_safe_json_for_html(chart_payload)}</script>
     <script>
@@ -218,12 +234,15 @@ def generate_html_report(
                 labels: payload.categoryLabels,
                 datasets: [{{
                     data: payload.categoryValues,
-                    backgroundColor: payload.categoryColors
+                    backgroundColor: payload.categoryColors,
+                    borderColor: '#1e293b',
+                    borderWidth: 2
                 }}]
             }},
             options: {{
                 responsive: true,
-                plugins: {{ legend: {{ position: 'bottom', labels: {{ color: '#f8fafc' }} }} }}
+                maintainAspectRatio: false,
+                plugins: {{ legend: {{ position: 'bottom', labels: {{ color: '#f8fafc', padding: 14 }} }} }}
             }}
         }});
 
@@ -233,15 +252,16 @@ def generate_html_report(
             data: {{
                 labels: payload.months,
                 datasets: [
-                    {{ label: payload.incomeSeriesLabel, data: payload.monthlyIncome, backgroundColor: '#22c55e' }},
-                    {{ label: payload.expenseSeriesLabel, data: payload.monthlyExpenses, backgroundColor: '#ef4444' }}
+                    {{ label: payload.incomeSeriesLabel, data: payload.monthlyIncome, backgroundColor: '#22c55e', borderRadius: 6 }},
+                    {{ label: payload.expenseSeriesLabel, data: payload.monthlyExpenses, backgroundColor: '#ef4444', borderRadius: 6 }}
                 ]
             }},
             options: {{
                 responsive: true,
+                maintainAspectRatio: false,
                 scales: {{
-                    x: {{ ticks: {{ color: '#f8fafc' }} }},
-                    y: {{ ticks: {{ color: '#f8fafc' }} }}
+                    x: {{ ticks: {{ color: '#f8fafc' }}, grid: {{ color: 'rgba(148, 163, 184, 0.12)' }} }},
+                    y: {{ ticks: {{ color: '#f8fafc' }}, grid: {{ color: 'rgba(148, 163, 184, 0.12)' }} }}
                 }},
                 plugins: {{ legend: {{ labels: {{ color: '#f8fafc' }} }} }}
             }}

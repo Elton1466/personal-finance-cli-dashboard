@@ -32,7 +32,11 @@ Controlar finanças pessoais em planilhas avulsas costuma gerar inconsistência 
 - **Dashboard Duplo & Interface Bilíngue (`EN` / `PT-BR`):** Painel interativo no terminal (`Rich`) + relatório HTML5 em tema escuro com `Chart.js 4.4.7` (versão fixada com SHA-384 SRI e serialização segura contra XSS via `<script type="application/json">`). Alternância de idioma por `--lang en|pt`, `FINANCE_LANG` ou menu interativo.
 - **Modo Headless para Automação:** Flags `--import-csv`, `--export-html`, `--export-csv`, `--summary`, `--month YYYY-MM`, `--data-file` e `--lang` com códigos de saída padronizados e `logging`.
 
-### Capturas do Terminal (Rich UI)
+### Capturas do Dashboard HTML5 & Terminal (Rich UI)
+
+<p align="center">
+  <img src="docs/images/html-dashboard-pt.png" alt="Dashboard HTML5 Chart.js gerado pelo Personal Finance CLI (PT-BR)" width="960" />
+</p>
 
 <p align="center">
   <img src="docs/images/terminal-dashboard-pt.svg" alt="Painel de Saúde Financeira no Terminal (PT-BR)" width="960" />

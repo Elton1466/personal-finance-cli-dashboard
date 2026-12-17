@@ -33,7 +33,11 @@ Tracking personal finances in ad-hoc spreadsheets frequently leads to inconsiste
 - **Dual-Mode Dashboard & Bilingual UI (`EN` / `PT-BR`):** Interactive `Rich` terminal dashboard plus dark-mode HTML5 `Chart.js` v4.4.7 report (pinned with SHA-384 Subresource Integrity and XSS-safe `<script type="application/json">` data embedding). Switch language via `--lang en|pt`, `FINANCE_LANG`, or the interactive menu.
 - **Headless Automation Mode:** Non-interactive flags (`--import-csv`, `--export-html`, `--export-csv`, `--summary`, `--month YYYY-MM`, `--data-file`, `--lang`) with proper exit codes and structured logging.
 
-### Terminal Screenshots (Rich UI)
+### Terminal & HTML5 Dashboard Screenshots
+
+<p align="center">
+  <img src="docs/images/html-dashboard.png" alt="Personal Finance CLI — Generated HTML5 Chart.js Dashboard" width="960" />
+</p>
 
 <p align="center">
   <img src="docs/images/terminal-dashboard.svg" alt="Personal Finance CLI — Terminal Financial Health Dashboard" width="960" />
