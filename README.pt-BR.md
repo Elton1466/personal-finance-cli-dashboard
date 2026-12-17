@@ -32,6 +32,25 @@ Controlar finanças pessoais em planilhas avulsas costuma gerar inconsistência 
 - **Dashboard Duplo & Interface Bilíngue (`EN` / `PT-BR`):** Painel interativo no terminal (`Rich`) + relatório HTML5 em tema escuro com `Chart.js 4.4.7` (versão fixada com SHA-384 SRI e serialização segura contra XSS via `<script type="application/json">`). Alternância de idioma por `--lang en|pt`, `FINANCE_LANG` ou menu interativo.
 - **Modo Headless para Automação:** Flags `--import-csv`, `--export-html`, `--export-csv`, `--summary`, `--month YYYY-MM`, `--data-file` e `--lang` com códigos de saída padronizados e `logging`.
 
+### Capturas do Terminal (Rich UI)
+
+<p align="center">
+  <img src="docs/images/terminal-dashboard-pt.svg" alt="Painel de Saúde Financeira no Terminal (PT-BR)" width="960" />
+</p>
+
+<details>
+<summary>Ver mais capturas do terminal (Menu Interativo e Transações / Metas)</summary>
+
+<p align="center">
+  <img src="docs/images/terminal-menu.svg" alt="Menu Interativo do Personal Finance CLI" width="840" />
+</p>
+
+<p align="center">
+  <img src="docs/images/terminal-transactions-goals.svg" alt="Tabela de Transações e Metas de Poupança no Terminal" width="960" />
+</p>
+
+</details>
+
 ## 4. Stack Tecnológica
 
 | Camada | Tecnologias |
@@ -103,7 +122,7 @@ pytest --cov=personal_finance --cov-report=term-missing
 
 ## 8. Autor & Transparência
 
-**Elton Lima Araujo** — Graduando em Sistemas de Informação com experiência profissional em operações de plataformas e sistemas no mercado financeiro.  
+**Elton Lima Araujo** — Graduando em Sistemas de Informação.  
 [LinkedIn](https://www.linkedin.com/in/elton-lima-araujo/) · [Portfólio](https://portfolio-elton-araujo.vercel.app/) · [E-mail](mailto:eltonlimaaraujo@outlook.com)
 
 *Nota sobre uso de IA: Ferramentas de IA foram utilizadas como apoio na refatoração arquitetural, documentação, criação de testes e configuração de CI/CD. Todas as decisões de engenharia, revisões de código e validações foram conduzidas e verificadas pelo autor.*

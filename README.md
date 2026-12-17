@@ -33,6 +33,25 @@ Tracking personal finances in ad-hoc spreadsheets frequently leads to inconsiste
 - **Dual-Mode Dashboard & Bilingual UI (`EN` / `PT-BR`):** Interactive `Rich` terminal dashboard plus dark-mode HTML5 `Chart.js` v4.4.7 report (pinned with SHA-384 Subresource Integrity and XSS-safe `<script type="application/json">` data embedding). Switch language via `--lang en|pt`, `FINANCE_LANG`, or the interactive menu.
 - **Headless Automation Mode:** Non-interactive flags (`--import-csv`, `--export-html`, `--export-csv`, `--summary`, `--month YYYY-MM`, `--data-file`, `--lang`) with proper exit codes and structured logging.
 
+### Terminal Screenshots (Rich UI)
+
+<p align="center">
+  <img src="docs/images/terminal-dashboard.svg" alt="Personal Finance CLI — Terminal Financial Health Dashboard" width="960" />
+</p>
+
+<details>
+<summary>View more terminal captures (Interactive Menu &amp; Ledger / Savings Goals)</summary>
+
+<p align="center">
+  <img src="docs/images/terminal-menu.svg" alt="Personal Finance CLI — Interactive Menu" width="840" />
+</p>
+
+<p align="center">
+  <img src="docs/images/terminal-transactions-goals.svg" alt="Personal Finance CLI — Ledger Transactions and Savings Goals" width="960" />
+</p>
+
+</details>
+
 ## 4. Technology Stack
 
 | Layer | Technologies |
@@ -64,6 +83,8 @@ personal-finance-cli-dashboard/
 ├── .github/workflows/ci.yml              # Ruff, Mypy, Pytest coverage gate, headless & Docker smoke checks
 ├── data/
 │   └── sample_transactions.csv           # Anonymized signed CSV dataset (8 transactions)
+├── docs/
+│   └── images/                           # Rich terminal SVG captures for EN & PT-BR docs
 ├── src/personal_finance/
 │   ├── __init__.py                       # Package metadata & version
 │   ├── __main__.py                       # `python -m personal_finance` entrypoint
@@ -202,7 +223,7 @@ The test suite covers exact `Decimal` arithmetic, Brazilian and international nu
 
 ## 13. Author & Transparency
 
-**Elton Lima Araujo** — B.S. Information Systems student with professional experience in financial market platform operations.  
+**Elton Lima Araujo** — B.S. Information Systems student.  
 [LinkedIn](https://www.linkedin.com/in/elton-lima-araujo/) · [Portfolio](https://portfolio-elton-araujo.vercel.app/) · [Email](mailto:eltonlimaaraujo@outlook.com)
 
 *AI Assistance Note: AI coding tools were used as a development assistant during architectural refactoring, documentation, test scaffolding, and CI/CD setup. All engineering decisions, code reviews, and test validations were conducted and verified by the author.*
